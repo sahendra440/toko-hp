@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Toko HP Saya</title>
+  <style>
+    body { margin: 0; font-family: Arial, sans-serif; background: #f4f6f8; color: #222; }
+    header { background: #0d47a1; color: white; padding: 16px; text-align: center; }
+    header h1 { margin: 0; font-size: 24px; }
+    .hero { padding: 30px 20px; text-align: center; background: white; }
+    .hero h2 { margin: 0 0 8px; }
+    .btn { display: inline-block; margin-top: 12px; padding: 10px 20px; background: #25d366; color: white; text-decoration: none; border: none; border-radius: 8px; font-weight: bold; font-size: 15px; cursor: pointer; }
+    h3.judul { text-align: center; margin: 24px 0 8px; }
+    .rak { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 12px; }
+    .kartu { background: white; border-radius: 10px; padding: 12px; text-align: center; box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
+    .foto { background: #dfe6ee; height: 110px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 40px; }
+    .kartu h4 { margin: 10px 0 4px; font-size: 15px; }
+    .harga { color: #0d47a1; font-weight: bold; margin: 0 0 8px; }
+    .kondisi { font-size: 12px; color: #666; margin: 0; }
+    .keranjang { background: white; margin: 12px; padding: 14px; border-radius: 10px; box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
+    .item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #eee; font-size: 14px; }
+    .item button { background: #e53935; color: white; border: none; border-radius: 6px; padding: 4px 10px; }
+    .kosong { color: #888; text-align: center; }
+    .total { display: flex; justify-content: space-between; font-weight: bold; margin-top: 12px; }
+    .btn-penuh { width: 100%; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Toko HP Saya</h1>
+  </header>
+  <section class="hero">
+    <h2>Jual Beli HP Baru dan Bekas</h2>
+    <p>Bergaransi, harga bersahabat.</p>
+    <a class="btn" href="https://wa.me/6281376147445">Chat WhatsApp</a>
+  </section>
+
+  <h3 class="judul">Produk Kami</h3>
+  <div class="rak" id="rak"></div>
+
+  <div class="keranjang">
+    <h3 style="margin-top:0">Keranjang (<span id="jumlah">0</span>)</h3>
+    <div id="daftar"></div>
+    <div class="total"><span>Total</span><span id="total">Rp0</span></div>
+    <button class="btn btn-penuh" onclick="checkout()">Pesan via WhatsApp</button>
+  </div>
+
+  <script>
+    const NOMOR = "6281376147445";
+
+    const produk = [
+      { nama: "Samsung A15", harga: 1800000, kondisi: "Bekas, mulus" },
+      { nama: "Redmi Note 12", harga: 2200000, kondisi: "Baru, segel" },
+      { nama: "iPhone 11", harga: 4500000, kondisi: "Bekas, 64GB" },
+      { nama: "Oppo A57", harga: 1500000, kondisi: "Bekas, fullset" }
+    ];
+
+    const keranjang = [];
+
+    function rp(angka) {
+      return "Rp" + angka.toLocaleString("id-ID");
+    }
+
+    function tambah(i) {
+      keranjang.push(i);
+      tampilKeranjang();
+    }
+
+    function hapus(n) {
+      keranjang.splice(n, 1);
+      tampilKeranjang();
+    }
+
+    function tampilKeranjang() {
+      let total = 0;
+      let html = "";
+      keranjang.forEach(function (i, n) {
+        total += produk[i].harga;
+        html += '<div class="item"><span>' + produk[i].nama + ' - ' + rp(produk[i].harga) + '</span><button onclick="hapus(' + n + ')">✕</button></div>';
+      });
+      if (keranjang.length === 0) {
+        html = '<p class="kosong">Keranjang masih kosong</p>';
+      }
+      document.getElementById("daftar").innerHTML = html;
+      document.getElementById("total").textContent = rp(total);
+      document.getElementById("jumlah").textContent = keranjang.length;
+    }
+
+    function checkout() {
+      if (keranjang.length === 0) {
+        alert("Keranjang masih kosong");
+        return;
+      }
+      let teks = "Halo, saya mau pesan:\n";
+      let total = 0;
+      keranjang.forEach(function (i, n) {
+        teks += (n + 1) + ". " + produk[i].nama + " - " + rp(produk[i].harga) + "\n";
+        total += produk[i].harga;
+      });
+      teks += "Total: " + rp(total);
+      window.open("https://wa.me/" + NOMOR + "?text=" + encodeURIComponent(teks));
+    }
+
+    const rak = document.getElementById("rak");
+    produk.forEach(function (p, i) {
+      rak.innerHTML +=
+        '<div class="kartu">' +
+        '<div class="foto">📱</div>' +
+        '<h4>' + p.nama + '</h4>' +
+        '<p class="harga">' + rp(p.harga) + '</p>' +
+        '<p class="kondisi">' + p.kondisi + '</p>' +
+        '<button class="btn" onclick="tambah(' + i + ')">+ Keranjang</button>' +
+        '</div>';
+    });
+
+    tampilKeranjang();
+  </script>
+</body>
+</html>
